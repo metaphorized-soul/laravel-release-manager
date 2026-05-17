@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Sunnynath\LaravelReleaseManager\Console\Commands;
+
+use Illuminate\Console\Command;
+use RuntimeException;
+use Sunnynath\LaravelReleaseManager\Services\ReleaseAuditLogger;
+use Sunnynath\LaravelReleaseManager\Services\ReleaseCache;
+use Sunnynath\LaravelReleaseManager\Services\ReleaseVersionFile;
+use Sunnynath\LaravelReleaseManager\Sources\GitTagVersionSource;
+
+final class ReleaseSyncCommand extends Command
+{
+    protected $signature = 'release:sync
+        {--path= : Version file path to update}
+        {--dry-run : Preview the Git tag version without writing}
+        {--json : Output JSON}
+        {--ci : Use CI-friendly output and exit codes}';
+
+    protected $description = 'Sync the latest Git release tag version into the configured version file.';
+
+    public function handle(
+        GitTagVersionSource $gitTags,
+        ReleaseVersionFile $versionFile,
+        ReleaseCache $cache,
+        ReleaseAuditLogger $audit,
+    ): int {
+        try {
+            $version = $gitTags->resolve();
+
+            if ($version === null) {
+                return $this->failCommand('No valid Semantic Version Git tag was found.');
+            }
+
+            $path = $versionFile->configuredPath($this->nullableOption('path'));
+
+            if (! $this->option('dry-run')) {
+                $path = $versionFile->write($version, $this->nullableOption('path'));
+                $cache->forget();
+                $audit->record('release.synced', [
+                    'version' => (string) $version,
+                    'path' => $path,
+                ]);
+            }
+
+            $payload = [
+                'version' => (string) $version,
+                'path' => $path,
+                'dry_run' => (bool) $this->option('dry-run'),
+            ];
+
+            return $this->succeed($payload, sprintf('Synced release version %s from Git tags.', $version));
+        } catch (RuntimeException $exception) {
+            return $this->failCommand($exception->getMessage());
+        }
+    }
+
+    private function nullableOption(string $key): ?string
+    {
+        $value = $this->option($key);
+
+        if ($value === null || trim((string) $value) === '') {
+            return null;
+        }
+
+        return trim((string) $value);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function succeed(array $payload, string $message): int
+    {
+        if ($this->machineOutput()) {
+            $this->line(json_encode(['status' => 'ok'] + $payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
+            return self::SUCCESS;
+        }
+
+        $this->info($message);
+
+        if ($payload['path'] !== null) {
+            $this->line('Version file: '.$payload['path']);
+        }
+
+        if ($payload['dry_run']) {
+            $this->warn('Dry run only. No files were changed.');
+        }
+
+        return self::SUCCESS;
+    }
+
+    private function failCommand(string $message): int
+    {
+        if ($this->machineOutput()) {
+            $this->line(json_encode(['status' => 'error', 'message' => $message], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        } else {
+            $this->error($message);
+        }
+
+        return self::FAILURE;
+    }
+
+    private function machineOutput(): bool
+    {
+        return (bool) $this->option('json') || (bool) $this->option('ci');
+    }
+}

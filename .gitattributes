@@ -1,0 +1,7 @@
+/.github export-ignore
+/.idea export-ignore
+/vendor export-ignore
+/tests/Fixtures/runtime export-ignore
+/all-code*.md export-ignore
+/export.bat export-ignore
+/.phpunit.cache export-ignore
