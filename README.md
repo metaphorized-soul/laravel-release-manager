@@ -207,7 +207,7 @@ $metadata->toArray();
 
 ## Compatibility Governance
 
-Phase 5 adds API client compatibility checks. Configure a minimum supported client version:
+API client compatibility checks. Configure a minimum supported client version:
 
 ```php
 'compatibility' => [
@@ -505,7 +505,31 @@ php artisan release:show --json
 php artisan release:doctor --json
 ```
 
-## Testing This Package
+## Contributing
+
+Contributions are welcome through pull requests.
+
+The usual workflow is to fork the repository, create a branch in your fork, make the change, and open a pull request back to this repository. Contributors do not need branches inside the main repository.
+
+```bash
+git clone https://github.com/metaphorized-soul/laravel-release-manager.git
+cd laravel-release-manager
+
+git checkout -b fix/some-bug
+
+# make changes
+
+composer test
+composer validate --strict
+
+git add .
+git commit -m "Fix some bug"
+git push origin fix/some-bug
+```
+
+Then open a pull request from your fork. Please include a short explanation of the change and tests when the change affects behavior.
+
+## Testing
 
 From the package root:
 
@@ -514,93 +538,12 @@ composer install
 composer test
 ```
 
-The test suite uses Orchestra Testbench and PHPUnit.
-
-## Package Development
-
-Useful local commands:
+Run Composer validation before tagging a release:
 
 ```bash
 composer validate --strict
-composer test
 ```
-
-Package namespace:
-
-```text
-Sunnynath\LaravelReleaseManager
-```
-
-Package structure:
-
-```text
-src/
-  Contracts/
-  ValueObjects/
-  Sources/
-  Services/
-  Console/Commands/
-  Facades/
-  Support/
-  Http/
-config/
-tests/
-```
-
-## Publishing Notes
-
-This package is prepared for Packagist-style distribution:
-
-- Package name: `sunnynath/laravel-release-manager`
-- Type: `library`
-- License: `MIT`
-- Laravel auto-discovery provider: `Sunnynath\LaravelReleaseManager\ReleaseManagerServiceProvider`
-- Facade alias: `Release`
-- Minimum PHP version: `^8.2`
-
-Before publishing a release:
-
-```bash
-composer validate --strict
-composer test
-```
-
-Create a Git tag following Semantic Versioning:
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-## Current Feature Status
-
-Implemented:
-
-- Package scaffold and Laravel service provider
-- Publishable config
-- Facade, helpers, and Blade directive
-- Semantic Version value object
-- Release metadata value object
-- Version sources: env, config, file, Git tags
-- Deterministic resolver and fallback version
-- Configurable cache
-- HTTP release headers middleware
-- Optional JSON metadata endpoint
-- Release automation commands
-- Compatibility governance
-- Minimum supported client version checks
-- Release channel support
-- Changelog reference support
-- Laravel `about` command integration
-- Release audit logging hooks
-- Config validation through `release:doctor`
-- PHPUnit/Testbench coverage
-
-Future ideas:
-
-- Optional persistence-backed release history
-- Additional governance policies for organization-specific release workflows
 
 ## License
 
-The MIT License.
+Laravel Release Manager is open-sourced software licensed under the [MIT license](LICENSE).
