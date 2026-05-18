@@ -1,5 +1,12 @@
 # Laravel Release Manager
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/sunnynath/laravel-release-manager.svg?style=flat-square)](https://packagist.org/packages/sunnynath/laravel-release-manager)
+[![Tests](https://github.com/sunnynath/laravel-release-manager/actions/workflows/tests.yml/badge.svg)](https://github.com/sunnynath/laravel-release-manager/actions/workflows/tests.yml)
+[![Total Downloads](https://img.shields.io/packagist/dt/sunnynath/laravel-release-manager.svg?style=flat-square)](https://packagist.org/packages/sunnynath/laravel-release-manager)
+[![PHP Version](https://img.shields.io/packagist/php-v/sunnynath/laravel-release-manager.svg?style=flat-square)](https://packagist.org/packages/sunnynath/laravel-release-manager)
+[![Laravel](https://img.shields.io/badge/Laravel-10.x%20%7C%2011.x%20%7C%2012.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![License](https://img.shields.io/packagist/l/sunnynath/laravel-release-manager.svg?style=flat-square)](LICENSE)
+
 Enterprise-ready application release metadata and version governance for Laravel applications.
 
 `sunnynath/laravel-release-manager` is a standalone Laravel package for exposing, resolving, caching, and automating application release metadata. It is designed for teams that need a reliable way to answer simple but important production questions:
